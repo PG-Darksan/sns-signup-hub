@@ -1,8 +1,11 @@
-import { Plus, RotateCcw } from 'lucide-react'
+import { Plus, RotateCcw, Users } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AddCustomModal } from './components/AddCustomModal'
+import { AdFreeModal } from './components/AdFreeModal'
 import { FilterBar } from './components/FilterBar'
 import { Header } from './components/Header'
+import { HisatorAdBanner } from './components/HisatorAdBanner'
+import { HisatorAdModal } from './components/HisatorAdModal'
 import { PlatformCard } from './components/PlatformCard'
 import { PlatformDetailModal } from './components/PlatformDetailModal'
 import { QueueDrawer } from './components/QueueDrawer'
@@ -17,6 +20,20 @@ import type {
   StatusFilter,
   ViewMode,
 } from './types/sns'
+import {
+  ADFREE_STORAGE_KEY,
+  AD_INTERVAL_MS,
+  AD_SCHEDULE_KEY,
+  applyHisatorUid,
+  clearHisatorUid,
+  ensureNextAdAt,
+  getStoredLicenseStatus,
+  markAdShown,
+  readNextAdAt,
+  reverifyHisatorUid,
+  type HisatorLicenseStatus,
+} from './utils/hisatorLicense'
+import { useVisitorCount } from './utils/visitorCounter'
 
 const STORAGE_KEYS = {
   created: 'sns-signup-hub:created',
@@ -74,11 +91,24 @@ export default function App() {
   const [detailPlatform, setDetailPlatform] = useState<SnsPlatform | null>(null)
   const [isQueueOpen, setIsQueueOpen] = useState(false)
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+  const [isAdModalOpen, setIsAdModalOpen] = useState(false)
+  const [isAdFreeModalOpen, setIsAdFreeModalOpen] = useState(false)
+  const [licenseStatus, setLicenseStatus] = useState<HisatorLicenseStatus>(getStoredLicenseStatus)
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
 
+  const visitorCount = useVisitorCount()
+
   const searchInputRef = useRef<HTMLInputElement>(null)
   const toastTimerRef = useRef<number | null>(null)
+  const hasOtherOverlayOpen = Boolean(
+    detailPlatform || isQueueOpen || isAddModalOpen || isAdFreeModalOpen,
+  )
+  const hasOtherOverlayOpenRef = useRef(hasOtherOverlayOpen)
+
+  useEffect(() => {
+    hasOtherOverlayOpenRef.current = hasOtherOverlayOpen
+  }, [hasOtherOverlayOpen])
 
   const showToast = useCallback((message: string) => {
     setToastMessage(message)
@@ -97,6 +127,113 @@ export default function App() {
       }
     }
   }, [])
+
+  useEffect(() => {
+    let active = true
+    void reverifyHisatorUid(false).then((next) => {
+      if (active) setLicenseStatus(next)
+    })
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.storageArea !== window.localStorage) return
+      if (event.key === ADFREE_STORAGE_KEY || event.key === null) {
+        setLicenseStatus(getStoredLicenseStatus())
+      }
+    }
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        setLicenseStatus(getStoredLicenseStatus())
+        void reverifyHisatorUid(false).then((next) => {
+          if (active) setLicenseStatus(next)
+        })
+      }
+    }
+
+    window.addEventListener('storage', handleStorage)
+    document.addEventListener('visibilitychange', handleVisibility)
+    return () => {
+      active = false
+      window.removeEventListener('storage', handleStorage)
+      document.removeEventListener('visibilitychange', handleVisibility)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (licenseStatus.isAdFree) {
+      return
+    }
+
+    let timerId: number | null = null
+
+    const tryOpenScheduledAd = () => {
+      const fresh = getStoredLicenseStatus()
+      if (fresh.isAdFree) {
+        setLicenseStatus(fresh)
+        return
+      }
+      if (document.visibilityState === 'hidden') return
+      const stored = readNextAdAt()
+      if (stored !== null && stored > Date.now()) {
+        scheduleNext()
+        return
+      }
+      if (hasOtherOverlayOpenRef.current) {
+        timerId = window.setTimeout(tryOpenScheduledAd, 10_000)
+        return
+      }
+      markAdShown()
+      setIsAdModalOpen(true)
+    }
+
+    const scheduleNext = () => {
+      if (timerId !== null) {
+        window.clearTimeout(timerId)
+        timerId = null
+      }
+      const nextAt = ensureNextAdAt()
+      const delay = nextAt - Date.now()
+      if (delay <= 0) {
+        tryOpenScheduledAd()
+        return
+      }
+      timerId = window.setTimeout(() => {
+        timerId = null
+        tryOpenScheduledAd()
+      }, Math.min(delay, AD_INTERVAL_MS))
+    }
+
+    try {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('previewAd') === '1') {
+        timerId = window.setTimeout(() => setIsAdModalOpen(true), 150)
+        return () => {
+          if (timerId !== null) window.clearTimeout(timerId)
+        }
+      }
+    } catch {
+      // ignore URL parsing errors
+    }
+
+    scheduleNext()
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') scheduleNext()
+    }
+    const handleStorage = (event: StorageEvent) => {
+      if (event.storageArea === window.localStorage && event.key === AD_SCHEDULE_KEY) {
+        scheduleNext()
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibility)
+    window.addEventListener('storage', handleStorage)
+    return () => {
+      if (timerId !== null) window.clearTimeout(timerId)
+      document.removeEventListener('visibilitychange', handleVisibility)
+      window.removeEventListener('storage', handleStorage)
+    }
+  }, [licenseStatus.isAdFree])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
@@ -353,6 +490,40 @@ export default function App() {
     }
   }
 
+  const handleCloseAdModal = useCallback(() => {
+    setIsAdModalOpen(false)
+    if (!licenseStatus.isAdFree) {
+      const nextAt = readNextAdAt()
+      if (nextAt === null || nextAt <= Date.now()) {
+        markAdShown()
+      }
+    }
+  }, [licenseStatus.isAdFree])
+
+  const handleApplyUid = useCallback(
+    async (uid: string) => {
+      const result = await applyHisatorUid(uid)
+      if (result.ok) {
+        setLicenseStatus(result.status)
+        setIsAdModalOpen(false)
+        showToast('広告非表示を有効にしました')
+      }
+      return result
+    },
+    [showToast],
+  )
+
+  const handleClearUid = useCallback(() => {
+    setLicenseStatus(clearHisatorUid())
+    showToast('利用者 ID の登録を解除しました')
+  }, [showToast])
+
+  const handleReverifyUid = useCallback(async () => {
+    const next = await reverifyHisatorUid(true)
+    setLicenseStatus(next)
+    return next
+  }, [])
+
   return (
     <div className="app-shell">
       <Header
@@ -360,9 +531,11 @@ export default function App() {
         totalCount={allPlatforms.length}
         queuedCount={queuedPlatforms.length}
         theme={theme}
+        isAdFree={licenseStatus.isAdFree}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         onOpenQueue={() => setIsQueueOpen(true)}
         onOpenAddCustom={() => setIsAddModalOpen(true)}
+        onOpenAd={() => setIsAdModalOpen(true)}
       />
 
       <SearchAndPacks
@@ -448,12 +621,53 @@ export default function App() {
         </div>
       </main>
 
+      {!licenseStatus.isAdFree && (
+        <HisatorAdBanner onOpenAdFree={() => setIsAdFreeModalOpen(true)} />
+      )}
+
       <footer className="site-footer">
         <div className="container footer-inner">
-          <div>
-            <strong>SNS Signup Hub</strong> — すべてのリンクは各公式サービスの登録・案内ページへ直接遷移します。
+          <div className="footer-brand-row">
+            <div>
+              <strong>SNS Signup Hub</strong> — すべてのリンクは各公式サービスの登録・案内ページへ直接遷移します。
+            </div>
+            {visitorCount !== null && (
+              <span
+                className="footer-visitors"
+                id="footer-visitors"
+                aria-label={`来客数 ${visitorCount.toLocaleString('ja-JP')}`}
+              >
+                <Users size={13} aria-hidden="true" />
+                <span className="footer-visitors-label">来客数</span>
+                <span className="footer-visitors-count" id="footer-visitors-count">
+                  {visitorCount.toLocaleString('ja-JP')}
+                </span>
+              </span>
+            )}
           </div>
           <div className="footer-links">
+            <button
+              type="button"
+              className="footer-link-btn"
+              id="footer-license-btn"
+              onClick={() => setIsAdFreeModalOpen(true)}
+            >
+              {licenseStatus.isAdFree ? '広告非表示（登録済）' : '広告非表示'}
+            </button>
+            <a
+              href="https://hisator-notebook.com/"
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+            >
+              HisatorNotebook
+            </a>
+            <a
+              href="https://pg-darksan.github.io/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Darksan アプリ一覧
+            </a>
             <a
               href="https://github.com/PG-Darksan/sns-signup-hub"
               target="_blank"
@@ -501,6 +715,26 @@ export default function App() {
         onClose={() => setIsAddModalOpen(false)}
         onAdd={handleAddCustom}
       />
+
+      <HisatorAdModal
+        isOpen={isAdModalOpen && !licenseStatus.isAdFree}
+        onClose={handleCloseAdModal}
+        onOpenAdFree={() => {
+          setIsAdModalOpen(false)
+          setIsAdFreeModalOpen(true)
+        }}
+      />
+
+      {isAdFreeModalOpen && (
+        <AdFreeModal
+          isOpen={isAdFreeModalOpen}
+          status={licenseStatus}
+          onClose={() => setIsAdFreeModalOpen(false)}
+          onApplyUid={handleApplyUid}
+          onClearUid={handleClearUid}
+          onReverify={handleReverifyUid}
+        />
+      )}
 
       {toastMessage && (
         <div className="toast-container" role="status" aria-live="polite">

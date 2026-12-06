@@ -487,7 +487,7 @@ export default function App() {
             <div className="empty-state">
               <h2>条件に一致するSNSが見つかりませんでした</h2>
               <p>
-                検索キーワードやフィルタ条件を緩めるか、右上の「SNSを追加」から独自の登録ページを登録できます。
+                検索キーワードやフィルタ条件を緩めるか、右上の「SNSを追加」から独自の登録ページを追加
               </p>
               <div className="empty-actions">
                 <button type="button" className="btn btn-secondary" onClick={resetFilters}>
@@ -533,7 +533,7 @@ export default function App() {
         <div className="container footer-inner">
           <div className="footer-brand-row">
             <div>
-              <strong>SNS Signup Hub</strong> — すべてのリンクは各公式サービスの登録・案内ページへ直接遷移します。
+              <strong>SNS Signup Hub</strong> — すべてのリンクは各公式サービスの登録・案内ページへ直接遷移
             </div>
             {visitorCount !== null && (
               <span

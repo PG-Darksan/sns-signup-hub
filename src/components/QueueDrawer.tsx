@@ -67,7 +67,7 @@ export function QueueDrawer({
             <h2 id="queue-drawer-title" className="modal-title" style={{ fontSize: '1.05rem' }}>
               マイリスト・進捗管理
             </h2>
-            <p className="queue-note">このブラウザに自動保存されます</p>
+            <p className="queue-note">このブラウザに自動保存</p>
           </div>
           <button type="button" className="icon-action-btn" onClick={onClose} aria-label="閉じる">
             <X size={18} />
@@ -101,8 +101,8 @@ export function QueueDrawer({
               <h2>{activeTab === 'queued' ? '「あとで作る」は空です' : '作成済みはまだありません'}</h2>
               <p>
                 {activeTab === 'queued'
-                  ? '各SNSカードのブックマークアイコンを押すか、スターターパックから一括追加できます。'
-                  : 'アカウントを作成したら各カードのチェックアイコンを押して進捗を記録できます。'}
+                  ? '各SNSカードのブックマークアイコンを押すか、スターターパックから一括追加'
+                  : 'アカウントを作成したら各カードのチェックアイコンを押して進捗を記録'}
               </p>
             </div>
           ) : (
@@ -185,7 +185,7 @@ export function QueueDrawer({
                 <span>登録ページをまとめて開く（最大5件ずつ）</span>
               </button>
               <p className="queue-note">
-                ※ ブラウザのポップアップブロックが有効な場合、複数タブを許可してからお試しください。
+                ※ ブラウザのポップアップブロックが有効な場合は、複数タブを許可してから実行
               </p>
               <button
                 type="button"

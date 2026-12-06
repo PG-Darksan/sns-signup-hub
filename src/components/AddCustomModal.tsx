@@ -68,8 +68,8 @@ export function AddCustomModal({ isOpen, onClose, onAdd }: AddCustomModalProps) 
       category,
       signupUrl: safeUrl,
       officialUrl: safeUrl,
-      description: description.trim() || 'ユーザーがカスタム追加したSNS・コミュニティサービスです。',
-      signupNote: 'カスタム追加された登録ページです。リンクから公式サイトへ移動して登録してください。',
+      description: description.trim() || 'ユーザーが追加したSNS・コミュニティサービス',
+      signupNote: 'カスタム追加した登録ページ。リンクから公式サイトへ移動して登録',
       requirements: ['公式サイトの案内に従って登録'],
       signupType,
       region,
@@ -103,7 +103,7 @@ export function AddCustomModal({ isOpen, onClose, onAdd }: AddCustomModalProps) 
               カスタムSNSを追加
             </h2>
             <p className="queue-note" style={{ marginTop: 4 }}>
-              カタログに載っていないニッチSNSや社内コミュニティを自分のブラウザに追加できます。
+              カタログにないニッチSNSや社内コミュニティを自分のブラウザに追加できる
             </p>
           </div>
           <button type="button" className="icon-action-btn" onClick={onClose} aria-label="閉じる">
@@ -234,7 +234,7 @@ export function AddCustomModal({ isOpen, onClose, onAdd }: AddCustomModalProps) 
               id="custom-sns-desc"
               className="field-textarea"
               rows={2}
-              placeholder="どんなSNSかメモしておけます"
+              placeholder="どんなSNSかメモ"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />

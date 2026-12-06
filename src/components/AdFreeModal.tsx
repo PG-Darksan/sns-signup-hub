@@ -36,9 +36,9 @@ const ERROR_MESSAGES: Record<
   empty: '利用者 ID (UID) を入力してください。',
   format: 'UID の形式が正しくありません（英数字と . _ - のみ使用できます）。',
   'not-pro': 'この UID は HisatorNotebook のログイン済みアカウントとして確認できませんでした。',
-  'rate-limit': '短時間に確認が集中しました。少し時間を置いて再度お試しください。',
-  network: '確認サーバーに接続できませんでした。ネットワーク接続をご確認のうえ再試行してください。',
-  storage: 'ブラウザの保存領域に書き込めませんでした。プライベートモード等の設定をご確認ください。',
+  'rate-limit': '短時間に確認が集中した。少し時間を置いて再試行',
+  network: '確認サーバーに接続できなかった。ネットワーク接続を確認して再試行',
+  storage: 'ブラウザの保存領域に書き込めなかった。プライベートモード等の設定を確認',
 }
 
 export function AdFreeModal({
@@ -77,7 +77,7 @@ export function AdFreeModal({
         setErrorText(ERROR_MESSAGES[result.reason])
       } else {
         setSuccessText(
-          `HisatorNotebook (${result.status.plan.toUpperCase()}) を確認しました。広告は非表示になります。`,
+          `HisatorNotebook (${result.status.plan.toUpperCase()}) を確認。広告は非表示になる`,
         )
       }
     } finally {
@@ -92,9 +92,9 @@ export function AdFreeModal({
     try {
       const next = await onReverify()
       if (next.isAdFree) {
-        setSuccessText('利用者 ID を再確認しました。広告非表示が有効です。')
+        setSuccessText('利用者 ID を再確認。広告非表示が有効')
       } else {
-        setErrorText('有効なログイン状態を確認できませんでした。UID をご確認ください。')
+        setErrorText('有効なログイン状態を確認できなかった。UID を確認')
       }
     } finally {
       setReverifying(false)
@@ -119,7 +119,7 @@ export function AdFreeModal({
               広告非表示（HisatorNotebook）
             </h2>
             <p className="adfree-subtitle">
-              同じブラウザで他の Darksan 製アプリにも自動で引き継がれます
+              同じブラウザの他の Darksan 製アプリにも自動で引き継がれる
             </p>
           </div>
           <button
@@ -180,12 +180,12 @@ export function AdFreeModal({
           )}
           {!status.isAdFree && status.reason === 'lapsed' && (
             <p className="adfree-meta">
-              登録済みの UID は現在広告非表示の対象外となっています。
+              登録済みの UID は現在広告非表示の対象外。
             </p>
           )}
           {!status.isAdFree && status.reason === 'unverified' && (
             <p className="adfree-meta">
-              前回の確認から期間が経過しました。「再確認」を押してください。
+              前回の確認から期間が経過。「再確認」を押す
             </p>
           )}
         </div>
@@ -207,7 +207,7 @@ export function AdFreeModal({
             />
             <p className="adfree-helper">
               HisatorNotebook アプリ内の設定画面から確認できる UID を入力してください（Free / Pro /
-              Max いずれのログイン済みアカウントでも広告非表示になります）。
+              Max いずれのログイン済みアカウントでも広告は非表示になる）
             </p>
           </div>
 

@@ -33,7 +33,7 @@ export function SearchAndPacks({
             あらゆるSNSのアカウント作成ページへ、迷わず一発アクセス。
           </h1>
           <p className="hero-lead">
-            国内外 <span className="hero-stats-inline">{totalCount}</span> 以上のSNS・配信・チャット・開発・趣味プラットフォームの公式登録ページを収録。作成済みの進捗チェックや「あとで作る」まとめ起動にも対応しています。
+            国内外 <span className="hero-stats-inline">{totalCount}</span> 以上のSNS・配信・チャット・開発・趣味プラットフォームの公式登録ページを収録。作成済みの進捗チェックや「あとで作る」まとめ起動にも対応。
           </p>
 
           <div className="search-box-wrap">

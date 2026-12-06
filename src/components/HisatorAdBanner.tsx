@@ -22,15 +22,10 @@ export function HisatorAdBanner({ onOpenAdFree }: HisatorAdBannerProps) {
           <div className="hisator-promo-copy">
             <div className="hisator-promo-eyebrow">
               <span className="hisator-ad-pill">広告 · PR</span>
-              <span>制作者のおすすめアプリ · Windows / Android</span>
+              <span>Windows / Android</span>
             </div>
-            <h2 className="hisator-promo-title">
-              複数SNSのアカウント情報や発信アイデアを、HisatorNotebook でまとめて整理
-            </h2>
-            <p className="hisator-promo-desc">
-              <strong>HisatorNotebook</strong>{' '}
-              は、マインドマップ・ノート・PDF編集・動画メモ・AI連携をひとつに統合した学習＆仕事向けオールインワンワークスペース。SNS運用のネタ帳やプロフィール設計、アカウント管理の整理に最適です。
-            </p>
+            <h2 className="hisator-promo-title">HisatorNotebook</h2>
+            <p className="hisator-promo-desc">マインドマップ・ノート・PDF・AI を 1 つのアプリに</p>
           </div>
 
           <div className="hisator-promo-actions">
@@ -41,7 +36,7 @@ export function HisatorAdBanner({ onOpenAdFree }: HisatorAdBannerProps) {
               target="_blank"
               rel="sponsored noopener noreferrer"
             >
-              <span>公式サイトを見る</span>
+              <span>公式サイト</span>
               <ArrowUpRight size={15} />
             </a>
             <button

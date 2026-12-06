@@ -5,11 +5,9 @@ interface HeaderProps {
   totalCount: number
   queuedCount: number
   theme: 'light' | 'dark'
-  isAdFree: boolean
   onToggleTheme: () => void
   onOpenQueue: () => void
   onOpenAddCustom: () => void
-  onOpenAd: () => void
 }
 
 export function Header({
@@ -17,11 +15,9 @@ export function Header({
   totalCount,
   queuedCount,
   theme,
-  isAdFree,
   onToggleTheme,
   onOpenQueue,
   onOpenAddCustom,
-  onOpenAd,
 }: HeaderProps) {
   const ratio = totalCount > 0 ? Math.round((createdCount / totalCount) * 100) : 0
 
@@ -88,27 +84,6 @@ export function Header({
             <span className="btn-label-hide-sm">SNSを追加</span>
           </button>
 
-          {!isAdFree && (
-            <button
-              type="button"
-              id="header-ad-btn"
-              className="ad-header-btn"
-              onClick={onOpenAd}
-              aria-label="広告：HisatorNotebook のご紹介を見る"
-              title="広告：HisatorNotebook のご紹介を見る"
-            >
-              <img
-                className="ad-header-logo"
-                src="./hisator-logo.webp"
-                width={20}
-                height={20}
-                alt=""
-                decoding="async"
-              />
-              <span className="ad-header-name">HisatorNotebook</span>
-              <span className="ad-header-tag">広告</span>
-            </button>
-          )}
 
           <button
             type="button"

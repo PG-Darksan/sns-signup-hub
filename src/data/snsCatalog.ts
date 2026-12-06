@@ -1482,7 +1482,7 @@ export const SNS_CATALOG: SnsPlatform[] = [
     shortName: 'Fm',
     aliases: ['フィルマークス', 'ふぃるまーくす', '映画レビュー', 'ドラマ'],
     category: 'gaming',
-    signupUrl: 'https://filmarks.com/users/sign_up',
+    signupUrl: 'https://filmarks.com/register',
     officialUrl: 'https://filmarks.com/',
     description: '映画・ドラマ・アニメの鑑賞記録とレビューを共有できる国内最大級のエンタメSNS',
     signupNote: 'メールアドレスまたはApple / X / Facebook連携で無料アカウントを作成できる',

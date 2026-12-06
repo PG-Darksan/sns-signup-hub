@@ -534,6 +534,9 @@ export default function App() {
           <div className="footer-brand-row">
             <div>
               <strong>SNS Signup Hub</strong> — すべてのリンクは各公式サービスの登録・案内ページへ直接遷移
+              <div className="footer-legal-note">
+                非公式のリンク集。掲載の各サービス名は各社の商標または登録商標で、本サイトは各社と提携していない
+              </div>
             </div>
             {visitorCount !== null && (
               <span

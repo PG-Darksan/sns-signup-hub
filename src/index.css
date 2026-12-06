@@ -1775,6 +1775,12 @@ a {
   gap: 10px 14px;
 }
 
+.footer-legal-note {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
 .footer-visitors {
   display: inline-flex;
   align-items: center;

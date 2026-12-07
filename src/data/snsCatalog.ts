@@ -1373,7 +1373,7 @@ export const SNS_CATALOG: SnsPlatform[] = [
     signupUrl: 'https://vrchat.com/home/register',
     officialUrl: 'https://hello.vrchat.com/',
     description: '世界中のユーザーが作ったアバターとワールドで交流できるソーシャルVR・メタバースの筆頭',
-    signupNote: 'デスクトップモードでも遊べます。WebからVRChat専用アカウントを作っておくとアバターアップロードも可能',
+    signupNote: 'デスクトップモードでも遊べる。WebからVRChat専用アカウントを作っておくとアバターアップロードも可能',
     requirements: ['メールアドレス', '生年月日'],
     signupType: 'web',
     region: 'global',
